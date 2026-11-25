@@ -16,16 +16,14 @@ a playground for your first baby steps with the platform.
 Orchino is really just a stripped-down version of SORESPO, so all the same
 principles still apply here.
 
-Whenever you have modified the YANG models, re-generate the Acton modules for
-your service layers:
-```shell
-make gen
-```
-
-Whenever you have modified the transform code, rebuild:
+Whenever you have modified the YANG models or the transform code, rebuild:
 ```shell
 make build
 ```
+
+The Acton modules for your service layers are derived modules: the build
+makes them from the YANG models and writes their source below
+`out/derived/src/`.
 
 Throughout your development, run the `quicklab-notconf` test environment:
 ```

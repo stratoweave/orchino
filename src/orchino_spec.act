@@ -1,10 +1,9 @@
-"""The system specification of orchino
+"""The system specification of orchino, compiled in the build
 
 derive_modules generates the Acton source of the modules of the system
 specification from the YANG files below spec/yang/ and YANG text of the
-stratoweave library. It has the type of the function of a derived_modules
-entry in Build.act: acton build calls such a function to derive the
-modules that the entry names.
+stratoweave library. acton build calls it to derive those modules: the
+entry of derived_modules in Build.act names it.
 """
 
 import std.build.derive as derive
@@ -14,7 +13,7 @@ import stratoweave.swyang as swyang
 
 
 def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
-    """Generate the source of the modules of the system specification
+    """Generate the source of the derived modules of orchino
 
     Compiles the system specification of orchino from the YANG files below
     spec/yang/, and returns the Acton source of each module by module name:
@@ -22,10 +21,9 @@ def derive_modules(inputs: dict[str, derive.InputFile]) -> dict[str, str]:
     orchino.devices. The layers also get YANG text of the stratoweave
     library, from constants of stratoweave.swyang.
 
-    The function has the type of the function of a derived_modules entry
-    in Build.act: acton build calls such a function to derive the modules
-    that the entry names. inputs holds each input file by its path from
-    the project root.
+    acton build calls this function to derive those modules. The entry of
+    derived_modules in Build.act names the function and its input files.
+    inputs holds each input file by its path from the project root.
     """
     cfs_layer = swbuild.Layer(swbuild.yang_files(inputs, "spec/yang/cfs"))
     cfs_layer.models.extend([swyang.stratoweave, swyang.ietf_inet_types])

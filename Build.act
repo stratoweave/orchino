@@ -13,3 +13,13 @@ dependencies = {
     )
 }
 zig_dependencies = {}
+derived_modules = {
+    {
+        orchino.devices.*,
+        orchino.layers.*,
+        orchino.sysspec
+    }: (
+        function=orchino_spec.derive_modules,
+        inputs=["spec/yang/"]
+    )
+}
