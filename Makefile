@@ -29,7 +29,6 @@ test-ldep:
 .PHONY: pkg-upgrade
 pkg-upgrade:
 	acton pkg upgrade
-	cd spec && acton pkg upgrade
 
 .PHONY: download-release
 download-release:
