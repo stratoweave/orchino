@@ -13,9 +13,5 @@ jobs:
           channel: "tip"
       - name: Check out repository code
         uses: actions/checkout@v7
-      - name: Ensure generated code is up to date
-        run: |
-          make gen
-          git diff --exit-code
       - name: Build project
         run: acton build

@@ -16,16 +16,14 @@ a playground for your first baby steps with the platform.
 Orchino is really just a stripped-down version of SORESPO, so all the same
 principles still apply here.
 
-Whenever you have modified the YANG models, re-generate the Acton modules for
-your service layers:
-```shell
-make gen
-```
-
-Whenever you have modified the transform code, rebuild:
+Whenever you have modified the YANG models or the transform code, rebuild:
 ```shell
 make build
 ```
+
+The Acton modules for your service layers are derived modules: the build
+makes them from the YANG models and writes their source below
+`out/derived/src/`.
 
 Throughout your development, run the `quicklab-notconf` test environment:
 ```
@@ -37,7 +35,7 @@ Note: if you have the XRd image, try the `quicklab` instead.
 
 ## Files to explore
 The key files you may want look into and or modify are:
-* `gen/src/orchino_gen.act` which you'll see reference:
+* `src/spec.act` which you'll see reference:
   * `spec/yang/cfs/netinfra.yang`
   * `spec/yang/rfs/orchino-rfs.yang`
   * `spec/yang/rfs/CiscoIosXr_24_1_ncs55a1/*`
