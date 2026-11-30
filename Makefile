@@ -26,18 +26,9 @@ test:
 test-ldep:
 	$(MAKE) test DEP_OVERRIDES="--dep netconf=../netconf --dep stratoweave=../stratoweave --dep yang=../acton-yang"
 
-.PHONY: gen
-gen:
-	cd spec && acton build $(DEP_OVERRIDES) && out/bin/orchino_gen
-
-.PHONY: gen-ldep
-gen-ldep:
-	$(MAKE) gen DEP_OVERRIDES="--dep netconf=../../netconf --dep stratoweave=../../stratoweave --dep yang=../../acton-yang"
-
 .PHONY: pkg-upgrade
 pkg-upgrade:
 	acton pkg upgrade
-	cd spec && acton pkg upgrade
 
 .PHONY: download-release
 download-release:

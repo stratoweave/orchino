@@ -2,14 +2,23 @@ name = "orchino"
 fingerprint = 0xe70d5786c192d814
 
 dependencies = {
-    "spec": (
-        path="spec"
-    ),
     "stratoweave": (
-        follows="spec.stratoweave"
+        repo_url="https://github.com/stratoweave/stratoweave",
+        url="https://github.com/stratoweave/stratoweave/archive/3f63e277f36cbd84e3d661e941a95c8e561130c9.zip",
+        hash="N-V-__8AAJF6fgCp4XFmldZGcwMibKrSSJ4PfOwhlly2Tmlo"
     ),
     "yang": (
         follows="stratoweave.yang"
     )
 }
 zig_dependencies = {}
+derived_modules = {
+    {
+        orchino.devices.*,
+        orchino.layers.*,
+        orchino.sysspec
+    }: (
+        function=spec.derive_modules,
+        inputs=["spec/yang/"]
+    )
+}
