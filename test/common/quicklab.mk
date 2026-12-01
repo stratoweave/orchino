@@ -18,9 +18,13 @@ copy:
 	docker cp ../../out/bin/orchino $(TESTENV)-otron:/orchino
 	docker cp netinfra.xml $(TESTENV)-otron:/netinfra.xml
 
+# The bootstrap user that orchino starts with, and the login of the API calls
+BOOTSTRAP?=--auth.bootstrap-user admin --auth.bootstrap-password admin
+AUTH?=admin:admin
+
 .PHONY: run
 run:
-	docker exec $(INTERACTIVE) $(TESTENV)-otron /orchino --rts-bt-dbg
+	docker exec $(INTERACTIVE) $(TESTENV)-otron /orchino $(BOOTSTRAP) --rts-bt-dbg
 
 ifndef CI
 INTERACTIVE=-it
@@ -28,7 +32,7 @@ endif
 
 .PHONY: run-and-configure
 run-and-configure:
-	docker exec $(INTERACTIVE) -e EXIT_ON_DONE=$(CI) $(TESTENV)-otron /orchino netinfra.xml --rts-bt-dbg
+	docker exec $(INTERACTIVE) -e EXIT_ON_DONE=$(CI) $(TESTENV)-otron /orchino $(BOOTSTRAP) netinfra.xml --rts-bt-dbg
 
 .PHONY: configure
 configure:
@@ -40,19 +44,19 @@ shell:
 
 .PHONY: send-config-async
 send-config-async:
-	curl -X PUT -H "Content-Type: application/yang-data+xml" -H "Async: true" -d @$(FILE) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf
+	curl -u $(AUTH) -X PUT -H "Content-Type: application/yang-data+xml" -H "Async: true" -d @$(FILE) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf
 
 .PHONY: send-config-wait
 send-config-wait:
-	curl -X PUT -H "Content-Type: application/yang-data+xml" -d @$(FILE) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf
+	curl -u $(AUTH) -X PUT -H "Content-Type: application/yang-data+xml" -d @$(FILE) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf
 
 .PHONY: get-config0 get-config1 get-config2
 get-config0 get-config1 get-config2:
-	curl -H "Accept: application/yang-data+xml" http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/layer/$(subst get-config,,$@)
+	curl -u $(AUTH) -H "Accept: application/yang-data+xml" http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/layer/$(subst get-config,,$@)
 
 .PHONY: get-config-adata0 get-config-adata1 get-config-adata2
 get-config-adata0 get-config-adata1 get-config-adata2:
-	@curl -H "Accept: application/yang-data+acton-adata" http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/layer/$(subst get-config-adata,,$@)
+	@curl -u $(AUTH) -H "Accept: application/yang-data+acton-adata" http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/layer/$(subst get-config-adata,,$@)
 
 # Default headers for XML configuration
 HEADERS?=-H "Accept: application/yang-data+xml"
@@ -62,7 +66,7 @@ HEADERS?=-H "Accept: application/yang-data+xml"
 # configuration" of the device itself.
 .PHONY: $(addprefix get-target-,$(ROUTERS_XR))
 $(addprefix get-target-,$(ROUTERS_XR)):
-	@curl $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-target-,,$@)/target
+	@curl -u $(AUTH) $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-target-,,$@)/target
 
 .PHONY: $(addprefix get-target-adata-,$(ROUTERS_XR))
 $(addprefix get-target-adata-,$(ROUTERS_XR)):
@@ -72,7 +76,7 @@ $(addprefix get-target-adata-,$(ROUTERS_XR)):
 # NMDA-speak is the "intended configuration".
 .PHONY: $(addprefix get-running-,$(ROUTERS_XR))
 $(addprefix get-running-,$(ROUTERS_XR)):
-	@curl $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-running-,,$@)/running
+	@curl -u $(AUTH) $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-running-,,$@)/running
 
 .PHONY: $(addprefix get-running-adata-,$(ROUTERS_XR))
 $(addprefix get-running-adata-,$(ROUTERS_XR)):
@@ -80,15 +84,15 @@ $(addprefix get-running-adata-,$(ROUTERS_XR)):
 
 .PHONY: $(addprefix get-running-diff-,$(ROUTERS_XR))
 $(addprefix get-running-diff-,$(ROUTERS_XR)):
-	@curl $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-running-diff-,,$@)/diff
+	@curl -u $(AUTH) $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst get-running-diff-,,$@)/diff
 
 .PHONY: $(addprefix resync-,$(ROUTERS_XR))
 $(addprefix resync-,$(ROUTERS_XR)):
-	@curl $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst resync-,,$@)/resync
+	@curl -u $(AUTH) -X POST $(HEADERS) http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/device/$(subst resync-,,$@)/resync
 
 .PHONY: delete-config
 delete-config:
-	curl -X DELETE http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf/netinfra:netinfra/routers=STO-CORE-1
+	curl -u $(AUTH) -X DELETE http://localhost:$(shell docker inspect -f '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}' $(TESTENV)-otron)/restconf/netinfra:netinfra/routers=STO-CORE-1
 
 .PHONY: $(addprefix cli-,$(ROUTERS_XR))
 $(addprefix cli-,$(ROUTERS_XR)): cli-%: platform-cli-%
