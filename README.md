@@ -31,6 +31,12 @@ cd test/quicklab-notconf
 make start copy run-and-configure
 ```
 
+The HTTP API asks for a login: `admin`/`admin`, the bootstrap user that
+`make run` and `make run-and-configure` start orchino with. Set `BOOTSTRAP` to
+start it with another user, and `AUTH` to the same `user:password` for the
+targets that call the API. See
+[Users and logins](https://stratoweave.guide/operations/users/).
+
 Note: if you have the XRd image, try the `quicklab` instead.
 
 ## Files to explore
